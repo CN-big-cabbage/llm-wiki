@@ -6,7 +6,8 @@ sources:
   - raw/01-articles/Prompting best practices-Anthropic.md
   - raw/02-papers/Goolge-Prompt-Engineering-whitepaper.pdf
   - raw/01-articles/提示设计策略  _  Gemini API.md
-last_updated: 2026-04-12
+  - raw/03-transcripts/Prompt Engineering Full Course.md
+last_updated: 2026-05-05
 ---
 
 ## 定义
@@ -164,5 +165,7 @@ Google 和 Anthropic 都指出：
 - [[Prompt_Engineering]] — 提示工程总览
 - [[Zero_Shot_Prompting]] — 零样本提示
 - [[Chain_of_Thought]] — 可与 CoT 结合使用
+- [[Interview_Style_Prompting]] — 可先让模型问完再提供格式示例
 - [[摘要-anthropic-prompting-best-practices]] — Anthropic 最佳实践
 - [[摘要-google-prompt-engineering-whitepaper]] — Google 白皮书
+- [[摘要-prompt-engineering-full-course]] — Tech With Tim 视频课程

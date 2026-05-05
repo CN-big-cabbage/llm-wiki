@@ -2,6 +2,19 @@
 
 ---
 
+## [2026-05-05] ingest | 摄入 Prompt Engineering Full Course 视频转录
+- **变更**: 新增 [[摘要-prompt-engineering-full-course]], [[Interview_Style_Prompting]], [[Temperature]]; 更新 [[Few_Shot_Prompting]], [[Chain_of_Thought]], [[index.md]]
+- **冲突**: 无
+- **归档**: raw/03-transcripts/Prompt Engineering Full Course.md → raw/09-archive/; 同步归档 2026-04-12 批次已处理未归档文件（4 篇文章 + 2 篇论文）
+
+---
+
+## [2026-05-05] ingest | 摄入 LangChain 入门介绍文章
+- **变更**: 新增 [[摘要-langchain-intro]], [[LangChain]]; 更新 [[Harrison_Chase]], [[index.md]]
+- **冲突**: 无
+
+---
+
 ## [2026-04-12] ingest | 批量摄入提示工程核心资料
 
 ### 处理文件清单
@@ -131,5 +144,74 @@
 - 未同步索引：8 个（计划中的框架/技术）
 - 死链：10 个（辅助/补充概念）
 - 知识冲突：1 个（概念性标注）
+
+---
+
+## [2026-05-05] ingest | 摄入 Agent 设计模式与 RAG 入门资料
+
+### 处理文件清单
+
+**Articles（2 篇）：**
+- `raw/01-articles/agent-patterns.md` — LLM Agent 设计模式
+- `raw/01-articles/rag-intro.md` — RAG 入门介绍
+
+**Meeting Notes（1 篇）：**
+- `raw/04-meeting_notes/2026-05-05-wiki-setup.md` — Wiki 搭建会议记录
+
+### 创建的来源摘要（3 个）
+
+| 文件 | 描述 |
+|------|------|
+| [[摘要-agent-patterns]] | LLM Agent 设计模式：ReAct、Plan-and-Execute、Multi-Agent |
+| [[摘要-rag-intro]] | RAG（检索增强生成）入门介绍 |
+| [[摘要-2026-05-05-wiki-setup]] | LLM Wiki 知识库搭建会议记录 |
+
+### 创建的实体页面（9 个）
+
+| 页面 | 类型 | 描述 |
+|------|------|------|
+| [[Yao_Shunyu]] | 人物 | ReAct 论文作者（普林斯顿大学） |
+| [[Andrew_Ng]] | 人物 | Agentic Workflow 概念提出者 |
+| [[Harrison_Chase]] | 人物 | LangChain 创始人 |
+| [[Patrick_Lewis]] | 人物 | RAG 论文第一作者（Meta AI） |
+| [[Jerry_Liu]] | 人物 | LlamaIndex 创始人 |
+| [[LangGraph]] | 框架 | LangChain 团队的 Agent 工作流框架 |
+| [[AutoGen]] | 框架 | 微软多 Agent 对话框架 |
+| [[CrewAI]] | 框架 | 角色扮演式多 Agent 框架 |
+| [[LlamaIndex]] | 框架 | 专注数据接入的 RAG 框架 |
+
+### 创建的概念页面（7 个）
+
+| 页面 | 类型 | 核心内容 |
+|------|------|----------|
+| [[ReAct]] | Agent 模式 | 推理与行动结合的 Agent 范式 |
+| [[RAG]] | 架构模式 | 检索增强生成：结合外部知识库 |
+| [[Plan-and-Execute]] | Agent 模式 | 规划-执行分离的 Agent 模式 |
+| [[Multi-Agent]] | 架构模式 | 多智能体协作架构 |
+| [[Agentic_Workflow]] | 范式 | 智能体工作流：多 Agent 协作范式 |
+| [[Embedding_Model]] | 组件 | 文本向量化模型 |
+| [[Vector_Database]] | 组件 | 向量数据库：存储和检索高维向量 |
+
+### 冲突与发现
+
+**知识冲突：** 无
+
+**重要发现：**
+1. **Agent 模式谱系**：ReAct → Plan-and-Execute → Multi-Agent 形成完整的 Agent 设计模式演进路径
+2. **RAG 核心组件**：Embedding Model + Vector Database + LLM 构成 RAG 三大支柱
+3. **框架竞争格局**：LangGraph、AutoGen、CrewAI 在 Multi-Agent 领域竞争；LlamaIndex 与 LangChain 在 RAG 领域竞争
+
+### 更新文件
+- [[index.md]] — 新增 19 个页面条目
+- [[log.md]] — 记录本次操作（本条目）
+
+### 归档操作
+待执行：3 个源文件将移动至 `raw/09-archive/` 目录。
+
+---
+
+## [2026-05-05] query | LangChain 与 LlamaIndex 区别对比
+- **输出**: 已创建 synthesis 文件 [[langchain-vs-llamaindex]]
+- **更新**: [[index.md]] 已注册新 synthesis
 
 ---

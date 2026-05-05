@@ -13,6 +13,11 @@
 - [[摘要-anthropic-prompting-best-practices]] — Anthropic Claude 提示最佳实践（官方）
 - [[摘要-google-prompt-engineering-whitepaper]] — Google Prompt Engineering 白皮书（官方）
 - [[摘要-5c-prompt-contracts-paper]] — 5C Prompt Contracts 研究论文
+- [[摘要-agent-patterns]] — LLM Agent 设计模式：ReAct、Plan-and-Execute、Multi-Agent
+- [[摘要-rag-intro]] — RAG（检索增强生成）入门介绍
+- [[摘要-2026-05-05-wiki-setup]] — LLM Wiki 知识库搭建会议记录
+- [[摘要-langchain-intro]] — LangChain 框架入门：核心模块与同类框架对比
+- [[摘要-prompt-engineering-full-course]] — Tech With Tim 提示工程完整视频课程（11 项实用技巧）
 
 ---
 
@@ -26,6 +31,20 @@
 - [[Gemini]] — Google 的大型语言模型家族
 - [[Claude]] — Anthropic 的大型语言模型家族
 
+### 人物
+- [[Yao_Shunyu]] — ReAct 论文作者（普林斯顿大学）
+- [[Andrew_Ng]] — Agentic Workflow 概念提出者
+- [[Harrison_Chase]] — LangChain 创始人
+- [[Patrick_Lewis]] — RAG 论文第一作者（Meta AI）
+- [[Jerry_Liu]] — LlamaIndex 创始人
+
+### 框架/工具
+- [[LangChain]] — 最流行的通用 LLM 应用开发框架，生态最广
+- [[LangGraph]] — LangChain 团队的 Agent 工作流框架
+- [[AutoGen]] — 微软多 Agent 对话框架
+- [[CrewAI]] — 角色扮演式多 Agent 框架
+- [[LlamaIndex]] — 专注数据接入的 RAG 框架
+
 ---
 
 ## Concepts（概念）
@@ -38,6 +57,8 @@
 - [[Zero_Shot_Prompting]] — 零样本提示：无示例直接提问
 - [[Few_Shot_Prompting]] — 少样本提示：通过示例引导模型
 - [[Chain_of_Thought]] — 思维链：要求模型展示推理步骤
+- [[Interview_Style_Prompting]] — 面试式提示：让模型主动向用户提问以收集上下文
+- [[Temperature]] — LLM 温度参数：控制输出随机性与确定性
 
 ### 提示框架
 - [[5C_Framework]] — 5C Prompt Contract：极简、token高效的提示设计框架
@@ -48,18 +69,28 @@
 - [[POWER_Framework]] — POWER 框架：Purpose + Output + Working + Examples + Refinement
 
 ### 高级技术
-- [[ReAct]] — ReAct：推理与行动结合的代理范式
+- [[ReAct]] — ReAct：推理与行动结合的 Agent 范式
 - [[Tree_of_Thoughts]] — 思维树：同时探索多条推理路径
 - [[RAG]] — 检索增强生成：结合外部知识库
+
+### Agent 设计模式
+- [[Plan-and-Execute]] — 规划-执行分离的 Agent 模式
+- [[Multi-Agent]] — 多智能体协作架构
+- [[Agentic_Workflow]] — 智能体工作流：多 Agent 协作范式
+
+### RAG 核心组件
+- [[Embedding_Model]] — 文本向量化模型
+- [[Vector_Database]] — 向量数据库：存储和检索高维向量
 
 ---
 
 ## Syntheses（综合分析）
 
 - [[5c-prompt-markdown-note-taking]] — 基于 5C Framework 的 Markdown 知识笔记撰写提示词模板
+- [[langchain-vs-llamaindex]] — LangChain vs LlamaIndex 框架对比分析
 
-（待创建：框架对比分析、模型特性对比等）
+（待创建：模型特性对比等）
 
 ---
 
-*最后更新：2026-04-12*
+*最后更新：2026-05-05*

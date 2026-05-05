@@ -6,7 +6,8 @@ sources:
   - raw/01-articles/提示设计策略  _  Gemini API.md
   - raw/02-papers/Goolge-Prompt-Engineering-whitepaper.pdf
   - raw/01-articles/The Complete Guide to AI Prompt Engineering in 2025-2026.md
-last_updated: 2026-04-12
+  - raw/03-transcripts/Prompt Engineering Full Course.md
+last_updated: 2026-05-05
 ---
 
 ## 定义
@@ -130,4 +131,6 @@ A:
 - [[ReAct]] — 推理与行动
 - [[Zero_Shot_Prompting]] — 零样本提示
 - [[Few_Shot_Prompting]] — 少样本提示
+- [[Temperature]] — 推理任务通常配合低温度使用
 - [[摘要-google-prompt-engineering-whitepaper]] — Google 白皮书来源
+- [[摘要-prompt-engineering-full-course]] — Tech With Tim 视频课程

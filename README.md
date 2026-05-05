@@ -1,58 +1,232 @@
 # LLM Wiki 知识库
 
-本项目是一个基于 [Karpathy 的 LLM Wiki 理念](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) 构建的 Obsidian 知识库。
+基于 [Karpathy 的 LLM Wiki 理念](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) 构建的 Obsidian 知识库，核心思路：将碎片化资料**编译**成结构化、高度相互链接的知识网络，并用 AI 辅助维护和检索。
 
-## 核心理念
+---
 
-将碎片化的信息编译成**结构化、高度相互链接**的知识网络，便于 AI 辅助学习和研究。
+## 系统总览
 
-## 目录结构
+```mermaid
+graph TB
+    subgraph 输入层["📥 输入层 (你负责)"]
+        A[网页文章<br/>raw/01-articles/] 
+        B[论文 PDF<br/>raw/02-papers/]
+        C[视频转录<br/>raw/03-transcripts/]
+        D[会议笔记<br/>raw/04-meeting_notes/]
+    end
 
+    subgraph AI层["🤖 AI 编译层 (Claude 负责)"]
+        E[/ingest<br/>编译摄入/]
+        F[/query<br/>智能检索/]
+        G[/lint<br/>健康巡检/]
+    end
+
+    subgraph 知识层["🧠 知识层 (Obsidian 浏览)"]
+        H[wiki/sources/<br/>来源摘要]
+        I[wiki/concepts/<br/>概念页面]
+        J[wiki/entities/<br/>实体页面]
+        K[wiki/syntheses/<br/>综合研究]
+        L[wiki/index.md<br/>全局目录]
+        M[wiki/log.md<br/>操作日志]
+    end
+
+    subgraph 归档层["🗃️ 归档层"]
+        N[raw/09-archive/<br/>已处理文件]
+    end
+
+    A & B & C & D --> E
+    E --> H & I & J & L & M
+    E --> N
+    F --> K
+    G --> L
+    L --> F
 ```
 
-🏛️ 你的知识库文件夹 (LLM-Wiki-Vault)
-├── 🖼️ assets/                   ← 统一媒体资源层：存放图片、PDF、附件（Obsidian设置附件路径至此）
-│
-├── 📥 raw/                      ← 原始资料收件箱（只读事实层，文件处理后移动至 archive）
-│   ├── 📄 01-articles/          ← 网页剪藏、技术文章 (.md)
-│   ├── 🎓 02-papers/            ← 论文、深度研报、PDF文档
-│   ├── 🎙️ 03-transcripts/       ← 视频/播客转录文本、会议记录
-│   ├── 💡 04-meeting_notes/     ← 头脑风暴或会议纪要等
-│   └── 🗃️ 09-archive/           ← 已归档区：`/ingest` 执行成功后，源文件自动移动至此
-│
-├── 🧠 wiki/                     ← 知识编译输出层（LLM 拥有完全写权限，人类阅读层）
-│   ├── 📑 index.md              ← 全局内容字典：记录所有 wiki 页面及其一句话索引
-│   ├── 📜 log.md                ← 行为流水线：以 Grep-friendly 格式记录 ingest/query 历史
-│   ├── 🏗️ concepts/             ← 抽象层：方法论、架构模式、第一性原理 
-│   ├── 👥 entities/             ← 实体层：人名、公司、工具软件、项目 
-│   ├── 🔍 sources/              ← 摘要层：针对 raw 文件的一对一核心观点提炼 
-│   └── 💎 syntheses/            ← 综合层：针对复杂提问生成的深度研究报告 
-│
-├── 🤖 CLAUDE.md                 ← 全局心智规范：定义语言协议、读写权限与 Wiki Schema
-│
-└── ⚙️ .claude/                  ← Claude Code 官方配置目录
-    └── 🛠️ skills/               ← Agent Skill中心
-        ├── ⚙️ ingest/           ← 自定义：编译收件箱 raw 文件到 wiki，并执行 09-archive 归档
-        ├── 🔎 query/            ← 自定义：检索 wiki/index 并读取相关页面，生成带双链引用的回答
-        ├── 🩺 lint/             ← 自定义：知识体检，修复死链、补充 index、发现认知冲突
-        ├── 🔌 obsidian-cli/     ← Obsidian官方：调用 Obsidian 原生 API 进行检索、打开页面
-        └── 🪄 defuddle/         ← Obsidian官方：将网页 URL 自动清理并转化为 Markdown 存入 raw/
+---
+
+## 三大核心操作
+
+### 1. `/ingest` — 摄入新资料
+
+将 `raw/` 中的原始资料编译进 wiki 知识网络。
+
+```mermaid
+flowchart TD
+    Start([你把资料放入 raw/]) --> Trigger
+
+    Trigger["在 Claude Code 中说：\n'把 raw/ 里的文章摄入知识库'\n或 /ingest &lt;指定路径&gt;"]
+
+    Trigger --> Read[Claude 读取源文件内容]
+    Read --> Extract[提取核心主旨 / 实体 / 概念]
+    Extract --> Translate{是否为非中文?}
+    Translate -->|是| Trans[翻译为简体中文]
+    Translate -->|否| Skip[直接处理]
+    Trans & Skip --> CreateSource[创建 wiki/sources/摘要-xxx.md]
+
+    CreateSource --> CheckPages{实体/概念页面\n是否已存在?}
+    CheckPages -->|不存在| CreateNew[新建 wiki/entities/ 或 wiki/concepts/ 页面]
+    CheckPages -->|已存在| Merge[增量合并新信息]
+    CheckPages -->|发现冲突| Pause[⚠️ 暂停！向你报告冲突\n等待你决定如何处理]
+
+    CreateNew & Merge --> UpdateIndex[更新 wiki/index.md 目录]
+    UpdateIndex --> AppendLog[追加 wiki/log.md 日志]
+    AppendLog --> Archive[源文件移入 raw/09-archive/]
+    Archive --> Done([✅ 摄入完成])
+
+    Pause --> Decision{你的决定}
+    Decision -->|保留两者| KeepBoth[在页面添加\n知识冲突区块]
+    Decision -->|覆盖旧知识| Overwrite[更新为新内容]
+    Decision -->|放弃| Abort([❌ 终止本次摄入])
+    KeepBoth & Overwrite --> UpdateIndex
 ```
 
+**触发示例：**
 
-## 使用方式
+```
+# 处理所有待摄入文件
+"把 raw/ 里的文章摄入知识库"
 
-在 Obsidian 中打开本 vault，使用Claude Code或者Claudian插件执行操作。
+# 处理单个文件
+"/ingest raw/01-articles/langchain-intro.md"
+"导入这篇文章"
+```
 
-### 常用命令
+---
 
-- `/query <问题>` — 在知识库中搜索相关内容
-- `/ingest` — 将新的原始资料编译到知识库
-- `/lint` — 检查知识库健康度（死链、孤儿页面）
+### 2. `/query` — 检索问答
 
-## 知识来源
+基于已有 wiki 知识回答你的问题，引用来源使用 `[[双链]]`。
 
-- Google Gemini API 官方文档
-- Anthropic Claude 最佳实践
-- 各机构发布的 Prompt Engineering 白皮书
-- 学术论文（如 5C Prompt Contracts）
+```mermaid
+flowchart TD
+    Q([你提出问题]) --> Trigger2["在 Claude Code 中说：\n'我的笔记里关于 RAG 是怎么说的'\n或 /query &lt;你的问题&gt;"]
+    
+    Trigger2 --> ReadIndex[读取 wiki/index.md\n找到相关页面]
+    ReadIndex --> SelectPages[筛选最相关的\nconcepts / entities / sources 页面]
+    SelectPages --> DeepRead[深度阅读页面内容]
+    DeepRead --> Synthesize[综合多个页面\n形成完整回答]
+    Synthesize --> Answer[输出带 双链标注 的回答\n每个观点都标明来自哪个页面]
+    Answer --> SaveOption{需要保存\n这个回答吗?}
+    SaveOption -->|是| SaveSynthesis[保存到 wiki/syntheses/\n并更新 index.md]
+    SaveOption -->|否| Done2([✅ 回答完毕])
+    SaveSynthesis --> Done2
+```
+
+**触发示例：**
+
+```
+"我的笔记里关于 RAG 是怎么说的？"
+"/query LangChain 和 LlamaIndex 有什么区别？"
+"总结一下我知识库里所有关于 Agent 的内容"
+```
+
+---
+
+### 3. `/lint` — 健康巡检
+
+扫描 wiki 全局，修复问题，保持知识网络健康。
+
+```mermaid
+flowchart TD
+    Start3([你发起巡检]) --> Trigger3["在 Claude Code 中说：\n'检查知识库健康状况'\n或 /lint"]
+    
+    Trigger3 --> Scan[扫描 wiki/ 全部文件]
+    
+    Scan --> Check1[检查孤岛页面\n没有任何双链指向的页面]
+    Scan --> Check2[检查死链\n双链指向不存在的页面]
+    Scan --> Check3[检查 index.md\n是否有遗漏的页面]
+    Scan --> Check4[检查知识冲突\n同一概念有矛盾描述]
+    
+    Check1 & Check2 & Check3 & Check4 --> Report[生成巡检报告\n列出所有问题]
+    Report --> Fix[逐项修复\n补充双链 / 修正路径 / 更新目录]
+    Fix --> Done3([✅ 巡检完成])
+```
+
+**触发示例：**
+
+```
+"/lint"
+"检查知识库健康状况"
+"找出所有孤岛页面"
+```
+
+---
+
+## 日常工作流
+
+```mermaid
+flowchart LR
+    Day1["每天：收集资料"] --> Day2["放入 raw/ 对应目录"]
+    Day2 --> Day3["执行 /ingest 编译"]
+    Day3 --> Day4["用 Obsidian 浏览\n知识图谱"]
+    Day4 --> Day5["用 /query 检索问答"]
+    Day5 --> Day6["每周 /lint 巡检维护"]
+    Day6 --> Day1
+```
+
+**推荐节奏：**
+- **随时**：用 defuddle 抓取网页 → 存入 `raw/01-articles/`
+- **每次学习后**：`/ingest` 编译新资料
+- **需要回顾时**：`/query` 检索知识库
+- **每周一次**：`/lint` 清理死链和孤岛
+
+---
+
+## 目录结构速查
+
+```
+LLM-Wiki-Pang/
+├── raw/                    ← 📥 收件箱（你往这里放资料）
+│   ├── 01-articles/        ← 网页剪藏 .md 文件
+│   ├── 02-papers/          ← 论文 PDF
+│   ├── 03-transcripts/     ← 视频/播客转录
+│   ├── 04-meeting_notes/   ← 会议笔记
+│   └── 09-archive/         ← 已处理文件（自动归档，勿手动操作）
+│
+├── wiki/                   ← 🧠 知识库（由 Claude 维护，你用 Obsidian 阅读）
+│   ├── index.md            ← 全局目录（所有页面的入口）
+│   ├── log.md              ← 操作历史记录
+│   ├── concepts/           ← 概念：方法论、框架、理论（TitleCase 命名）
+│   ├── entities/           ← 实体：人物、公司、工具（TitleCase 命名）
+│   ├── sources/            ← 摘要：每个 raw 文件的一对一提炼（kebab-case 命名）
+│   └── syntheses/          ← 综合：复杂问题的深度研究报告（kebab-case 命名）
+│
+├── assets/                 ← 🖼️ 图片、附件
+├── CLAUDE.md               ← 🤖 AI 行为规范（不要修改）
+└── README.md               ← 📖 本文件
+```
+
+---
+
+## 命令速查表
+
+| 你想做什么 | 说什么 / 输入什么 |
+|-----------|-----------------|
+| 摄入 raw/ 中所有新文件 | `"把 raw/ 里的文章摄入知识库"` |
+| 摄入指定文件 | `"/ingest raw/01-articles/xxx.md"` |
+| 检索特定知识 | `"/query LangChain 和 LlamaIndex 的区别"` |
+| 全局健康检查 | `"/lint"` 或 `"检查知识库健康状况"` |
+| 抓取网页转 Markdown | `"/defuddle https://..."` |
+
+---
+
+## 启动方式
+
+```bash
+# 进入项目目录，启动 Claude Code
+cd ~/Desktop/LLM-Wiki-Pang
+claude
+```
+
+启动后 `CLAUDE.md` 和 `.claude/skills/` 自动加载，无需额外配置，直接用自然语言操作即可。
+
+---
+
+## 当前知识库状态
+
+> 截至 2026-05-05
+
+- **Sources（来源摘要）**：11 篇
+- **Entities（实体）**：13 个（人物 5、公司 2、模型 2、框架/工具 4）
+- **Concepts（概念）**：14 个
+- **Syntheses（综合研究）**：1 篇
