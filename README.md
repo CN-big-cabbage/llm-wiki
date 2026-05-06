@@ -253,7 +253,7 @@ claude
 
 ### 1. 安装 markitdown（格式转换，首次使用前需完成）
 
-> 项目地址：[github.com/microsoft/markitdown](https://github.com/microsoft/markitdown)  
+> 项目地址：https://github.com/microsoft/markitdown  
 > 系统要求：Python 3.10+
 
 ```bash
