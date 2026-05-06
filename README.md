@@ -15,6 +15,10 @@ graph TB
         D[会议笔记<br/>raw/04-meeting_notes/]
     end
 
+    subgraph 转换层["🔄 格式转换层 (自动)"]
+        MK[markitdown<br/>PDF/Word/PPT/Excel<br/>HTML/图片 → .md]
+    end
+
     subgraph AI层["🤖 AI 编译层 (Claude 负责)"]
         E[/ingest<br/>编译摄入/]
         F[/query<br/>智能检索/]
@@ -34,7 +38,10 @@ graph TB
         N[raw/09-archive/<br/>已处理文件]
     end
 
-    A & B & C & D --> E
+    A & B & C & D --> MK
+    MK -->|非.md 格式| MK
+    MK --> E
+    A -->|.md 文件| E
     E --> H & I & J & L & M
     E --> N
     F --> K
@@ -56,7 +63,16 @@ flowchart TD
 
     Trigger["在 Claude Code 中说：\n'把 raw/ 里的文章摄入知识库'\n或 /ingest &lt;指定路径&gt;"]
 
-    Trigger --> Read[Claude 读取源文件内容]
+    Trigger --> TypeCheck{文件类型判断}
+    TypeCheck -->|.md 文件| Read
+    TypeCheck -->|PDF/Word/PPT<br/>Excel/HTML/图片等| Convert[调用 markitdown 转换为 .md<br/>conda run -n markitdown markitdown ...]
+    TypeCheck -->|不支持的格式| Skip2([⏭️ 跳过并警告])
+    Convert --> QualityCheck{质量检查<br/>行数 / 乱码 / 截断}
+    QualityCheck -->|可疑| Confirm[⚠️ 暂停：展示报告\n等待你确认 Y/N]
+    QualityCheck -->|通过| Read
+    Confirm -->|Y| Read
+    Confirm -->|N| Skip2
+    Read[Claude 读取转换后的 .md 内容]
     Read --> Extract[提取核心主旨 / 实体 / 概念]
     Extract --> Translate{是否为非中文?}
     Translate -->|是| Trans[翻译为简体中文]
@@ -70,7 +86,7 @@ flowchart TD
 
     CreateNew & Merge --> UpdateIndex[更新 wiki/index.md 目录]
     UpdateIndex --> AppendLog[追加 wiki/log.md 日志]
-    AppendLog --> Archive[源文件移入 raw/09-archive/]
+    AppendLog --> Archive[归档：源文件 + 转换产生的 .md\n一并移入 raw/09-archive/]
     Archive --> Done([✅ 摄入完成])
 
     Pause --> Decision{你的决定}
@@ -80,14 +96,25 @@ flowchart TD
     KeepBoth & Overwrite --> UpdateIndex
 ```
 
+**支持的输入格式：**
+
+| 格式 | 处理方式 |
+|------|---------|
+| `.md` | 直接读取，无需转换 |
+| `.pdf`, `.docx`, `.pptx`, `.xlsx` | 自动调用 markitdown 转换 |
+| `.html`, `.csv`, `.json`, `.xml` | 自动调用 markitdown 转换 |
+| `.epub`, `.zip`, `.png`, `.jpg` | 自动调用 markitdown 转换 |
+| 其他格式 | 跳过并警告 |
+
 **触发示例：**
 
 ```
-# 处理所有待摄入文件
+# 处理所有待摄入文件（支持混合格式）
 "把 raw/ 里的文章摄入知识库"
 
-# 处理单个文件
-"/ingest raw/01-articles/langchain-intro.md"
+# 处理单个文件（任意支持格式）
+"/ingest raw/02-papers/paper.pdf"
+"/ingest raw/01-articles/article.docx"
 "导入这篇文章"
 ```
 
@@ -176,9 +203,9 @@ flowchart LR
 
 ```
 LLM-Wiki-Pang/
-├── raw/                    ← 📥 收件箱（你往这里放资料）
-│   ├── 01-articles/        ← 网页剪藏 .md 文件
-│   ├── 02-papers/          ← 论文 PDF
+├── raw/                    ← 📥 收件箱（你往这里放资料，支持任意格式）
+│   ├── 01-articles/        ← 网页剪藏（.md / .html / .docx 等）
+│   ├── 02-papers/          ← 论文文献（.pdf / .docx 等）
 │   ├── 03-transcripts/     ← 视频/播客转录
 │   ├── 04-meeting_notes/   ← 会议笔记
 │   └── 09-archive/         ← 已处理文件（自动归档，勿手动操作）
@@ -220,13 +247,21 @@ claude
 
 启动后 `CLAUDE.md` 和 `.claude/skills/` 自动加载，无需额外配置，直接用自然语言操作即可。
 
+**前置依赖（格式转换）：**
+
+```bash
+# markitdown 已在 conda 环境中安装，/ingest 自动调用，无需手动操作
+conda activate markitdown   # 环境名：markitdown
+markitdown --version        # 当前版本：0.1.6b2
+```
+
 ---
 
 ## 当前知识库状态
 
-> 截至 2026-05-05
+> 截至 2026-05-06
 
-- **Sources（来源摘要）**：11 篇
-- **Entities（实体）**：13 个（人物 5、公司 2、模型 2、框架/工具 4）
-- **Concepts（概念）**：14 个
+- **Sources（来源摘要）**：3 篇
+- **Entities（实体）**：4 个（人物 1、工具/产品 2、方法论 1）
+- **Concepts（概念）**：6 个
 - **Syntheses（综合研究）**：1 篇
