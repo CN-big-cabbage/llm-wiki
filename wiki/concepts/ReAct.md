@@ -1,54 +1,25 @@
 ---
-title: "ReAct（Reasoning + Acting）"
+title: "ReAct"
 type: concept
-tags: [Agent, 框架, 推理, 工具调用, 概念]
-sources: [raw/01-articles/agent-patterns.md]
-last_updated: 2026-05-05
+tags: [LLM, Agent, 推理, 工具调用]
+sources: [raw/01-articles/smoke-test.html]
+last_updated: 2026-05-06
 ---
 
 ## 定义
 
-ReAct（Reasoning + Acting）是一种将推理与行动结合的 LLM Agent 范式，由 Yao Shunyu 等人于 2022 年在 Google 和普林斯顿大学联合提出。它采用"思考 → 行动 → 观察"的循环模式，使 LLM 能够连续调用工具直到完成目标。
+ReAct（Reasoning + Acting）是一种结合推理与行动的提示工程框架，让大语言模型在生成推理步骤的同时，能够调用外部工具（如搜索引擎、计算器、API），并将工具返回结果纳入后续推理，实现更复杂的任务执行能力。
 
-## 核心机制
+## 关键信息
 
-```
-思考 (Thought) → 行动 (Action) → 观察 (Observation) → 思考 → ...
-```
+**核心循环：** 思考（Thought）→ 行动（Action）→ 观察（Observation）→ 循环直至得出最终答案
 
-### 循环流程
+**与 CoT 区别：** CoT 是纯推理链，ReAct 在推理链中加入了与外部环境的交互能力，是 Agent 框架的重要基础。
 
-1. **思考（Thought）**：分析当前状态，制定下一步计划
-2. **行动（Action）**：执行具体操作（调用工具、搜索、计算等）
-3. **观察（Observation）**：获取行动结果
-4. **循环**：基于观察结果继续思考，直到任务完成
-
-## 与 Chain-of-Thought 的关系
-
-| 特性 | Chain-of-Thought | ReAct |
-|------|------------------|-------|
-| 推理方式 | 纯推理链 | 推理 + 行动 |
-| 工具调用 | 不支持 | 支持 |
-| 外部交互 | 无 | 有 |
-| 适用场景 | 推理任务 | Agent 任务 |
-
-## 优势
-
-- **可解释性**：思考过程透明可见
-- **可靠性**：通过观察验证行动结果
-- **灵活性**：支持任意工具调用
-- **通用性**：适用于各种任务类型
-
-## 局限性
-
-- **Token 消耗**：每次循环都需要输出思考过程
-- **延迟**：多步循环增加响应时间
-- **错误累积**：长链推理中错误可能累积
+**应用场景：** 问答系统（结合搜索）、代码执行、数据库查询等需要调用外部工具的任务。
 
 ## 关联连接
 
-- [[Chain_of_Thought]] — ReAct 的推理基础
-- [[Yao_Shunyu]] — ReAct 论文作者
-- [[Agent]] — ReAct 是 Agent 的核心模式
-- [[LangGraph]] — 支持 ReAct 的框架
-- [[摘要-agent-patterns]] — 来源文档
+- [[摘要-smoke-test]] — 来源
+- [[Prompt_Engineering]] — ReAct 是提示工程的高级技术
+- [[Chain_of_Thought]] — ReAct 在 CoT 基础上增加行动能力
