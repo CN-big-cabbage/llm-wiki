@@ -1,6 +1,6 @@
 ---
 name: ingest
-description: 将 raw/ 目录下的原始资料编译到 wiki/ 中。处理完成后，将源文件自动移动到 raw/09-archive/ 归档。支持 `/ingest` (扫描 raw/ 下所有未归档文件) 或 `/ingest <path>` (处理指定文件)。当用户提到"摄取"、"导入"、"收入"资料，或要求将文件加入知识库时，也应该触发此技能。绝对忽略 raw/09-archive/ 目录。
+description: 将 raw/ 目录下的原始资料编译到 wiki/ 中。自动调用 markitdown 将 PDF、Word、PPT、Excel、HTML、图片等格式转换为 Markdown 后再处理。处理完成后，将源文件自动移动到 raw/09-archive/ 归档。支持 `/ingest` (扫描 raw/ 下所有未归档文件) 或 `/ingest <path>` (处理指定文件)。当用户提到"摄取"、"导入"、"收入"资料，或要求将文件加入知识库时，也应该触发此技能。绝对忽略 raw/09-archive/ 目录。
 user-invocable: true
 ---
 
@@ -9,6 +9,11 @@ user-invocable: true
 ## 核心工作流：Inbox & Archive
 
 你正在维护一个 **LLM Wiki**（Obsidian 知识库）。`raw/` 目录是"待处理收件箱"，`wiki/` 是"编译输出层"。
+
+**支持的摄入格式：**
+- `.md` — 直接处理，无需转换
+- `.pdf`, `.docx`, `.pptx`, `.xlsx`, `.html`, `.csv`, `.json`, `.xml`, `.epub`, `.zip`, `.png`, `.jpg`, `.jpeg` — 自动调用 markitdown 转换为 `.md` 后再处理
+- 其他格式 — 跳过并警告用户
 
 **目录结构约定：**
 - `raw/01-articles/` — 网页剪藏的 Markdown 文章
