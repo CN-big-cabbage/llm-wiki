@@ -247,12 +247,50 @@ claude
 
 启动后 `CLAUDE.md` 和 `.claude/skills/` 自动加载，无需额外配置，直接用自然语言操作即可。
 
-**前置依赖（格式转换）：**
+---
+
+## 环境安装
+
+### 1. 安装 markitdown（格式转换，首次使用前需完成）
+
+> 项目地址：[github.com/microsoft/markitdown](https://github.com/microsoft/markitdown)  
+> 系统要求：Python 3.10+
 
 ```bash
-# markitdown 已在 conda 环境中安装，/ingest 自动调用，无需手动操作
-conda activate markitdown   # 环境名：markitdown
-markitdown --version        # 当前版本：0.1.6b2
+# 创建独立 conda 环境（推荐，避免依赖冲突）
+conda create -n markitdown python=3.12 -y
+conda activate markitdown
+
+# 安装 markitdown（[all] 包含 PDF/Word/PPT/Excel/图片等全部格式支持）
+pip install 'markitdown[all]'
+
+# 验证安装
+markitdown --version
+```
+
+如只需部分格式，可按需安装：
+
+```bash
+# 仅安装 PDF + Word + PPT 支持
+pip install 'markitdown[pdf,docx,pptx]'
+```
+
+| 可选依赖标签 | 支持格式 |
+|-------------|---------|
+| `[all]` | 所有格式（推荐） |
+| `[pdf]` | PDF 文档 |
+| `[docx]` | Word 文档 |
+| `[pptx]` | PowerPoint |
+| `[xlsx]` | Excel |
+| `[audio-transcription]` | 音频文件（语音转文字） |
+| `[youtube-transcription]` | YouTube 视频转录 |
+
+安装完成后，`/ingest` 会通过 `conda run -n markitdown markitdown ...` 自动调用，**无需手动激活环境**。
+
+### 2. 安装 Claude Code
+
+```bash
+npm install -g @anthropic-ai/claude-code
 ```
 
 ---
