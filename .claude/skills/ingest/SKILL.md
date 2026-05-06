@@ -192,11 +192,29 @@ last_updated: YYYY-MM-DD
 
 ### 步骤 6：归档源文件
 
-在确认以下全部完成后，将源文件移动到 `raw/09-archive/`目录：
+在确认以下全部完成后，执行归档：
 - sources 页面已创建
 - 实体/概念页面已创建或更新
 - index.md 已更新
 - log.md 已更新
+
+**归档操作：**
+
+使用 Bash 工具将文件移动到 `raw/09-archive/`：
+
+```bash
+mv <源文件路径> raw/09-archive/
+```
+
+若步骤0中产生了转换的中间 `.md` 文件（即 `_converted_md_path` 有值），也一并归档：
+
+```bash
+mv <_converted_md_path> raw/09-archive/
+```
+
+例：处理 `raw/02-papers/paper.pdf` 时，归档：
+- `raw/02-papers/paper.pdf` → `raw/09-archive/paper.pdf`
+- `raw/02-papers/paper.md`（中间文件）→ `raw/09-archive/paper.md`
 
 **绝对禁止修改源文件内部的文字。**
 
