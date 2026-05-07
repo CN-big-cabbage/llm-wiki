@@ -64,15 +64,107 @@ C) 放弃本文件
 ```
 根据用户选择：A → 继续 C-2，B → 跳到步骤1读取已有 .md，C → 终止本文件处理。
 
-**子步骤 C-2：调用 markitdown 转换**
+**子步骤 C-1.5：PDF 图像检测（仅 .pdf 文件触发）**
 
-使用 Bash 工具执行：
+若源文件不是 `.pdf`，跳过本子步骤，直接进入 C-2。
+
+对 PDF 文件，先用 `pdftotext` 探测是否存在可提取文字层：
+
 ```bash
-conda run -n markitdown markitdown <源文件路径> -o <目标.md路径>
+pdftotext -l 3 "<源文件路径>" - | wc -c
 ```
-例：
+
+- 输出字符数 **≥ 100** → 文本型 PDF，直接进入 C-2，`_markitdown_input` = 源文件路径。
+- 输出字符数 **< 100** → **图像型 PDF（扫描件）**，根据语言选择路径：
+
+  **语言判断：检测文件名是否包含中文字符（CJK：U+4E00–U+9FFF）**
+
+  ```bash
+  python3 -c "
+  import sys, re
+  name = sys.argv[1]
+  print('zh' if re.search(r'[一-鿿]', name) else 'en')
+  " "<源文件名>"
+  ```
+
+  #### 分支 C-1.5-ZH：中文扫描件 → 直接交给 markitdown
+
+  中文文档使用 markitdown 内置 OCR，可避免 tesseract 在中文字符间插入空格的问题。
+
+  - `_markitdown_input` = 源文件路径（不生成临时文件）
+  - `_extra_archive_paths` 不追加
+  - 直接进入 C-2
+
+  #### 分支 C-1.5-EN：英文/其他语言扫描件 → ocrmypdf 补文字层
+
+  目标临时文件路径 = 源文件路径去掉 `.pdf` + `_ocr.pdf`（例：`raw/02-papers/paper.pdf` → `raw/02-papers/paper_ocr.pdf`）。
+
+  ```bash
+  conda run -n markitdown ocrmypdf --language eng --output-type pdf \
+    "<源文件路径>" "<目标临时文件路径>"
+  ```
+
+  - 若命令失败（exit code 非 0），检查是否因为 `ocrmypdf` 未安装：
+    ```bash
+    conda run -n markitdown ocrmypdf --version
+    ```
+    若未安装，向用户报告：
+    ```
+    英文图像型 PDF 需要 ocrmypdf，请先执行：
+    conda run -n markitdown pip install ocrmypdf
+    ```
+    然后**暂停**，询问用户是否跳过本文件。
+
+  - 若命令成功：
+    - 向用户报告：`OCR 完成：<源文件> → <临时文件>（英文扫描件，已补文字层）`
+    - 将 `_markitdown_input` 设为临时文件路径（供 C-2 使用）
+    - 将临时文件路径追加到 `_extra_archive_paths`（供步骤6一并归档）
+
+**子步骤 C-2：转换为 Markdown**
+
+根据文件类型选择转换路径：
+
+#### PDF 文件（`.pdf`）：按来源类型选择路径
+
+**文本型 PDF** 或 **中文图像型 PDF**（`_markitdown_input` = 原始 PDF 或中文扫描件）：
+
+优先调用 `pdf_extractor.py`（结构化提取，重建标题层级）：
+
 ```bash
-conda run -n markitdown markitdown raw/02-papers/paper.pdf -o raw/02-papers/paper.md
+conda run -n markitdown python .claude/skills/ingest/pdf_extractor.py \
+  "<_markitdown_input>" "<目标.md路径>"
+```
+
+提取器特性：
+- 自动识别字号层级 → 映射为 `#`/`##`/`###`/`####` 标题
+- 过滤页眉（`top < 30pt`）和页脚（字号 < 正文 92%）
+- 跳过目录页（连续点阵密度检测）
+
+若提取器成功（exit code 0）且输出 > 10 行 → 进入 C-3 质量检查。
+
+若提取器失败 **或输出 ≤ 10 行**（说明是图像型、字层为空）→ 降级到 markitdown：
+
+```bash
+conda run -n markitdown markitdown "<_markitdown_input>" -o "<目标.md路径>"
+```
+
+**英文图像型 PDF**（`_markitdown_input` = `_ocr.pdf` 临时文件）：
+
+直接调用 `pdf_extractor.py`（ocrmypdf 已补过文字层，字号元数据完整）：
+
+```bash
+conda run -n markitdown python .claude/skills/ingest/pdf_extractor.py \
+  "<_markitdown_input>" "<目标.md路径>"
+```
+
+若失败，降级到 markitdown。
+
+若任何情况下 markitdown 也失败（exit code 非 0），**暂停**并向用户报告错误信息，询问是否跳过本文件。
+
+#### 非 PDF 文件（.docx / .pptx / .html 等）：直接调用 markitdown
+
+```bash
+conda run -n markitdown markitdown "<_markitdown_input>" -o "<目标.md路径>"
 ```
 
 若命令执行失败（exit code 非 0），**暂停**并向用户报告错误信息，询问是否跳过本文件。
@@ -206,15 +298,20 @@ last_updated: YYYY-MM-DD
 mv <源文件路径> raw/09-archive/
 ```
 
-若步骤0中产生了转换的中间 `.md` 文件（即 `_converted_md_path` 有值），也一并归档：
+若步骤0中产生了中间文件，也一并归档：
+
+- `_converted_md_path` 有值（markitdown 生成的 `.md`）→ 归档该 `.md`
+- `_extra_archive_paths` 有值（OCR 生成的 `_ocr.pdf`）→ 归档该临时 PDF
 
 ```bash
-mv <_converted_md_path> raw/09-archive/
+mv <_converted_md_path> raw/09-archive/      # 中间 .md
+mv <_extra_archive_paths> raw/09-archive/    # OCR 临时 .pdf（如有）
 ```
 
-例：处理 `raw/02-papers/paper.pdf` 时，归档：
+例：处理图像型 `raw/02-papers/paper.pdf` 时，归档：
 - `raw/02-papers/paper.pdf` → `raw/09-archive/paper.pdf`
-- `raw/02-papers/paper.md`（中间文件）→ `raw/09-archive/paper.md`
+- `raw/02-papers/paper_ocr.pdf`（OCR 中间文件）→ `raw/09-archive/paper_ocr.pdf`
+- `raw/02-papers/paper.md`（markitdown 输出）→ `raw/09-archive/paper.md`
 
 **绝对禁止修改源文件内部的文字。**
 
